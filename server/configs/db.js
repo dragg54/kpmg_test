@@ -4,7 +4,7 @@ const db = mysql.createPool({
   host: process.env.DB_HOST,
   password: process.env.PASSWORD,
   database: process.env.DATABASE,
-  port
+  port: process.env.PORT
 })
 
 

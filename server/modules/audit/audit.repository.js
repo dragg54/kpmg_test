@@ -6,3 +6,5 @@ class AuditTaskRepository{
     return result
   }
 }
+
+export default AuditTaskRepository

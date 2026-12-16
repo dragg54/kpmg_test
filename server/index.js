@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import taskRoute from './modules/tasks/task.route';
-import errorHandler from './middlewares/ErrorHandler';
+import taskRoute from './modules/tasks/task.route.js';
+import errorHandler from './middlewares/ErrorHandler.js';
 import dotenv from 'dotenv'
+import userRoute from './modules/users/user.routes.js';
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.use(express.json());
 app.use(errorHandler)
 app.get('/health', (_req,res) => res.json({ ok: true }));
 app.use('/api/tasks', taskRoute);
-app.use('/api/auth', taskRoute);
+app.use('/api/auth', userRoute);
 
 
 // TODO (Senior): Mount authentication and user-task routes here.

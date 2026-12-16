@@ -1,6 +1,6 @@
-import db from '../../config/db';
-import { ValidationError } from '../../utils/ApiError';
-import TaskRepository from './task.repository';
+import db from '../../configs/db.js';
+import { NotFoundError, ValidationError } from '../../utils/ApiError.js';
+import TaskRepository from './task.repository.js';
 
 class TaskService {
   constructor() {
@@ -10,7 +10,7 @@ class TaskService {
   async createTask(data) {
     try {
       const { title, description, status, priority, estimatedHours } = data;
-      return await this.taskRepository.create({
+      return await this.taskRepository({
         title,
         description,
         status,
@@ -25,11 +25,19 @@ class TaskService {
     }
   }
 
+  async deleteTask(id){
+    const existingTask = await this.taskRepository.findById(id);
+      if (!existingTask) {
+        throw new NotFoundError('Task must exist before it can be updated');
+      }
+      await this.taskRepository.deleteTask(id)
+  }
+
   async updateTask(data) {
     const { id, title, description, status, priority, estimatedHours } = data;
     try {
-      const existingDept = await this.taskRepository.findById(id);
-      if (!existingDept) {
+      const existingTask = await this.taskRepository.findById(id);
+      if (!existingTask) {
         throw new NotFoundError('Task must exist before it can be updated');
       }
       return await this.taskRepository.updateById({
@@ -49,11 +57,11 @@ class TaskService {
   }
 
   async findTaskById(id) {
-    const existingDept = await this.taskRepository.findById(id);
-    if (!existingDept) {
+    const existingTask = await this.taskRepository.findById(id);
+    if (!existingTask) {
       throw new NotFoundError(`Task with id ${id} not found`);
     }
-    return existingDept;
+    return existingTask;
   }
 
   async findTasks(query) {
@@ -71,7 +79,8 @@ class TaskService {
   updateTaskStatus = async (data) => {
     const connection = db.getConnection();
     try {
-      await this.taskRepository.updateTaskStatus(data);
+      await (await connection).beginTransaction();
+      await this.taskRepository.updateTaskStatus(data, connection);
       await connection.commit();
     } catch (err) {
       (await connection).rollback();

@@ -18,17 +18,28 @@ class TaskController {
 
   async updateTask(req, res) {
     const { id } = req.params;
-    const result = await this.taskService.findTaskById(id);
+    const result = await this.taskService.updateTask(id);
     return res.json({
       data: result,
       msg: 'Task Updated',
-      code: 'TASK_CREATED',
+      code: 'TASK_UPDATED',
+    });
+  }
+
+    async deleteTask(req, res) {
+    const { id } = req.params;
+    const result = await this.taskService.deleteTask(id);
+    return res.json({
+      data: result,
+      msg: 'Task Deleted',
+      code: 'TASK_DELETED',
     });
   }
 
   async updateTaskStatus(req, res) {
     const { id } = req.params;
-    const result = await this.taskService.updateTaskStatus(id);
+    const { userId } = req.userId 
+    const result = await this.taskService.updateTaskStatus({id, userId, ...req.body});
     return res.json({
       data: result,
       msg: 'Task Status Updated',

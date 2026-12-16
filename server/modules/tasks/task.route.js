@@ -12,6 +12,7 @@ taskRoute.get("/", authenticate, taskController.findTasks)
 taskRoute.get("/:id", authenticate, taskController.findTaskById)
 taskRoute.get("/:id/users", authenticate, taskController.findUserTaskById)
 taskRoute.put("/:id", authenticate,validate(taskValidationSchema), taskController.updateTask)
+taskRoute.delete("/:id", authenticate,validate(taskValidationSchema), taskController.deleteTask)
 taskRoute.patch("/:id/status", authenticate, taskController.updateTaskStatus)
 
 export default taskRoute
